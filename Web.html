@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="ckb" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Halwest Tech | Software & Systems</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@400;600;700;800&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #0b0f19;
+            --card-bg: #111827;
+            --card-border: #1f2937;
+            --primary: #3b82f6;
+            --accent: #10b981;
+            --warning: #f59e0b;
+            --text-main: #f9fafb;
+            --text-muted: #9ca3af;
+            --input-bg: #1f2937;
+            --whatsapp: #25D366;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            font-family: 'Noto Kufi Arabic', 'Inter', sans-serif;
+            line-height: 1.6;
+            background-image: radial-gradient(circle at 15% 50%, rgba(59, 130, 246, 0.08), transparent 25%),
+                              radial-gradient(circle at 85% 30%, rgba(16, 185, 129, 0.08), transparent 25%);
+            min-height: 100vh;
+            padding-bottom: 60px;
+        }
+
+        body[dir="ltr"] { font-family: 'Inter', 'Noto Kufi Arabic', sans-serif; }
+
+        header {
+            background: rgba(17, 24, 39, 0.88);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--card-border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            padding: 14px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 14px;
+        }
+
+        .brand { display: flex; align-items: center; gap: 10px; font-size: 1.45rem; font-weight: 800; }
+        .brand span { color: var(--primary); }
+        .brand-icon {
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: #fff;
+            width: 38px; height: 38px; border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 800; font-size: 1.2rem;
+        }
+
+        .lang-switcher { display: flex; gap: 8px; flex-wrap: wrap; }
+        .lang-btn {
+            background: var(--input-bg); color: var(--text-muted);
+            border: 1px solid var(--card-border); padding: 6px 14px;
+            border-radius: 8px; cursor: pointer; font-size: 0.85rem;
+            font-family: inherit; transition: 0.2s;
+        }
+        .lang-btn:hover, .lang-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+        .hero { text-align: center; padding: 48px 20px 28px; max-width: 880px; margin: 0 auto; }
+        .hero-badge {
+            display: inline-block; background: rgba(59, 130, 246, 0.15); color: #60a5fa;
+            border: 1px solid rgba(59, 130, 246, 0.3); padding: 6px 16px; border-radius: 50px;
+            font-size: 0.85rem; font-weight: 600; margin-bottom: 14px;
+        }
+        .hero h1 { font-size: clamp(1.7rem, 4vw, 2.5rem); font-weight: 800; margin-bottom: 12px; }
+        .hero p { color: var(--text-muted); font-size: 1rem; max-width: 700px; margin: 0 auto; }
+
+        .container { max-width: 980px; margin: 0 auto; padding: 0 20px; }
+
+        .section-title {
+            font-size: 1.15rem; font-weight: 700; margin: 26px 0 14px;
+            display: flex; align-items: center; gap: 10px;
+        }
+        .step-num {
+            background: var(--primary); color: #fff; width: 28px; height: 28px;
+            border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+            font-size: 0.9rem; flex-shrink: 0;
+        }
+
+        .services-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
+        .service-card, .option-card {
+            background: var(--card-bg); border: 2px solid var(--card-border);
+            border-radius: 16px; padding: 20px 16px; cursor: pointer;
+            transition: 0.25s; position: relative; text-align: center;
+        }
+        .service-card:hover, .option-card:hover { border-color: var(--primary); transform: translateY(-3px); }
+        .service-card.selected, .option-card.selected {
+            border-color: var(--accent); background: rgba(16, 185, 129, 0.08);
+        }
+        .check-badge {
+            position: absolute; top: 10px; inset-inline-end: 10px;
+            width: 22px; height: 22px; border-radius: 50%;
+            background: var(--accent); color: #fff; font-size: 0.75rem;
+            display: none; align-items: center; justify-content: center; font-weight: bold;
+        }
+        .service-card.selected .check-badge, .option-card.selected .check-badge { display: flex; }
+        .service-icon { font-size: 2rem; margin-bottom: 10px; }
+        .service-card h3, .option-card h3 { font-size: 1rem; margin-bottom: 6px; }
+        .service-card p, .option-card p { font-size: 0.83rem; color: var(--text-muted); }
+
+        .dynamic-box {
+            display: none;
+            margin-top: 18px;
+            padding: 20px;
+            border-radius: 16px;
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid #334155;
+            animation: fadeIn 0.3s ease;
+        }
+        .dynamic-box.active { display: block; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .sub-title { font-size: 1rem; font-weight: 700; color: #60a5fa; margin: 16px 0 10px; }
+        .sub-title:first-child { margin-top: 0; }
+
+        .two-col-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+        .tag-price {
+            display: inline-block; margin-top: 8px; font-size: 0.78rem; font-weight: 700;
+            padding: 3px 10px; border-radius: 999px;
+            background: rgba(245, 158, 11, 0.15); color: #fbbf24;
+            border: 1px solid rgba(245, 158, 11, 0.3);
+        }
+
+        .compare-box {
+            background: rgba(59, 130, 246, 0.08);
+            border: 1px solid rgba(59, 130, 246, 0.28);
+            border-radius: 12px; padding: 14px 16px; margin-top: 12px;
+            font-size: 0.86rem; color: #dbeafe;
+        }
+
+        .form-card {
+            background: var(--card-bg); border: 1px solid var(--card-border);
+            border-radius: 20px; padding: 32px 28px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+        }
+        .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; }
+        .form-group { display: flex; flex-direction: column; gap: 7px; }
+        .form-group.full-width { grid-column: 1 / -1; }
+        label { font-size: 0.9rem; font-weight: 600; color: #e5e7eb; }
+        input, select, textarea {
+            background: var(--input-bg); border: 1px solid var(--card-border);
+            color: var(--text-main); padding: 12px 15px; border-radius: 10px;
+            font-family: inherit; font-size: 0.94rem; outline: none; transition: 0.2s;
+        }
+        input:focus, select:focus, textarea:focus {
+            border-color: var(--primary); box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+        }
+        textarea { min-height: 110px; resize: vertical; }
+
+        .price-summary {
+            margin-top: 22px; padding: 18px 20px; border-radius: 14px;
+            background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.35);
+            font-size: 0.92rem;
+        }
+        .price-summary strong { color: #34d399; }
+
+        .submit-btn {
+            width: 100%; background: linear-gradient(135deg, #22c55e, #16a34a);
+            color: #fff; border: none; padding: 16px; border-radius: 12px;
+            font-size: 1.08rem; font-weight: 700; font-family: inherit; cursor: pointer;
+            display: flex; align-items: center; justify-content: center; gap: 10px;
+            margin-top: 20px; transition: 0.2s;
+        }
+        .submit-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 25px rgba(34, 197, 94, 0.35); }
+
+        .modal-overlay {
+            position: fixed; inset: 0; background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(6px); display: none; align-items: center;
+            justify-content: center; z-index: 1000; padding: 20px;
+        }
+        .modal-overlay.show { display: flex; }
+        .modal-box {
+            background: var(--card-bg); border: 1px solid var(--accent);
+            border-radius: 20px; padding: 36px 28px; max-width: 470px; width: 100%; text-align: center;
+        }
+        .modal-icon {
+            width: 66px; height: 66px; background: rgba(16, 185, 129, 0.15);
+            color: var(--accent); border-radius: 50%; display: flex;
+            align-items: center; justify-content: center; font-size: 2rem; margin: 0 auto 16px;
+        }
+        .modal-actions { display: flex; flex-direction: column; gap: 10px; margin-top: 20px; }
+        .btn-wa-direct {
+            background: var(--whatsapp); color: #052e16; text-decoration: none;
+            padding: 13px; border-radius: 10px; font-weight: 700; display: block;
+        }
+        .btn-close {
+            background: var(--input-bg); color: var(--text-main); border: 1px solid var(--card-border);
+            padding: 11px; border-radius: 10px; cursor: pointer; font-family: inherit;
+        }
+
+        footer {
+            text-align: center; margin-top: 50px; padding: 0 20px;
+            color: var(--text-muted); font-size: 0.92rem;
+        }
+        .footer-slogan {
+            font-size: 1.08rem; font-weight: 700; color: #f9fafb; margin-bottom: 8px;
+        }
+        .footer-slogan span { color: var(--primary); }
+        footer a { color: var(--accent); text-decoration: none; font-weight: 600; }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="brand">
+        <div class="brand-icon">H</div>
+        <div>Halwest <span>Tech</span></div>
+    </div>
+    <div class="lang-switcher">
+        <button class="lang-btn active" onclick="setLanguage('ckb')">کوردی سۆرانی</button>
+        <button class="lang-btn" onclick="setLanguage('kmr')">Kurmancî</button>
+        <button class="lang-btn" onclick="setLanguage('ar')">العربية</button>
+        <button class="lang-btn" onclick="setLanguage('en')">English</button>
+    </div>
+</header>
+
+<section class="hero">
+    <div class="hero-badge" id="t-badge">سیستەمی داواکاری زیرەک — Halwest Tech</div>
+    <h1 id="t-hero-title">پرۆژە و سیستەمەکەت بە پێی پێداویستی و ئامێرەکەت هەڵبژێرە</h1>
+    <p id="t-hero-desc">تەنها ئەو خزمەتگوزارییە هەڵبژێرە کە دەتەوێت؛ پرسیار و وردەکارییەکان خۆکارانە بەپێی هەڵبژاردنەکەت دەکرێنەوە.</p>
+</section>
+
+<main class="container">
+    <form id="orderForm" class="form-card">
+
+        <!-- 1. Services -->
+        <div class="section-title">
+            <span class="step-num">1</span>
+            <span id="t-step1">خزمەتگوزارییەکان هەڵبژێرە</span>
+        </div>
+        <div class="services-grid">
+            <div class="service-card" data-service="Website" onclick="toggleService(this)">
+                <div class="check-badge">✓</div>
+                <div class="service-icon">🌐</div>
+                <h3 id="t-srv-web">وێبسایت</h3>
+                <p id="t-srv-web-desc">ماڵپەڕی کۆمپانیا و فرۆشگای ئۆنلاین</p>
+            </div>
+            <div class="service-card" data-service="Mobile App" onclick="toggleService(this)">
+                <div class="check-badge">✓</div>
+                <div class="service-icon">📱</div>
+                <h3 id="t-srv-app">ئەپڵیکەیشن</h3>
+                <p id="t-srv-app-desc">ئەندرۆید و ئایفۆن (iOS)</p>
+            </div>
+            <div class="service-card" data-service="Database" onclick="toggleService(this)">
+                <div class="check-badge">✓</div>
+                <div class="service-icon">🗄️</div>
+                <h3 id="t-srv-db">سیستەمی داتابەیس</h3>
+                <p id="t-srv-db-desc">بەڕێوەبردنی داتا، قەرز و مەخزەن</p>
+            </div>
+            <div class="service-card" data-service="Cashier / POS" onclick="toggleService(this)">
+                <div class="check-badge">✓</div>
+                <div class="service-icon">🖥️</div>
+                <h3 id="t-srv-pos">سیستەمی کاشێر</h3>
+                <p id="t-srv-pos-desc">فرۆشتن و بارکۆد بۆ مارکێت و دوکان</p>
+            </div>
+        </div>
+
+        <!-- DYNAMIC SECTION: POS & Database -->
+        <div id="box-pos-db" class="dynamic-box">
+            <div class="sub-title" id="t-sub-pc">💻 ئایا کۆمپیوتەر (PC / Laptop) هەیە؟</div>
+            <div class="two-col-grid">
+                <div class="option-card selected" data-group="pc" data-val="Has PC" onclick="selectSingle(this, 'pc'); updateSummary();">
+                    <div class="check-badge">✓</div>
+                    <h3 id="t-pc-yes">بەڵێ، کۆمپیوتەرم هەیە</h3>
+                    <p id="t-pc-yes-desc">تەنها نرخی سیستەم و دامەزراندن دەبێت</p>
+                    <span class="tag-price" id="t-pc-yes-tag">نرخی ستاندارد</span>
+                </div>
+                <div class="option-card" data-group="pc" data-val="No PC" onclick="selectSingle(this, 'pc'); updateSummary();">
+                    <div class="check-badge">✓</div>
+                    <h3 id="t-pc-no">نەخێر، کۆمپیوتەرم نییە</h3>
+                    <p id="t-pc-no-desc">پێویستی بە دابینکردن یان ڕێکخستنی ئامێری زیاتر هەیە</p>
+                    <span class="tag-price" id="t-pc-no-tag">نرخی جیاواز / بەرزتر</span>
+                </div>
+            </div>
+
+            <div class="sub-title" id="t-sub-db">🗄️ جۆری داتابەیس (ئۆفلاین یان ئۆنلاین)</div>
+            <div class="two-col-grid">
+                <div class="option-card selected" data-group="db" data-val="Offline" onclick="selectSingle(this, 'db'); updateSummary();">
+                    <div class="check-badge">✓</div>
+                    <h3 id="t-db-off">داتابەیسی ئۆفلاین (Offline)</h3>
+                    <p id="t-db-off-desc">بێ ئینتەرنێت کار دەکات، خێرا و هەرزانترە</p>
+                    <span class="tag-price" id="t-db-off-tag">تێچووی کەمتر</span>
+                </div>
+                <div class="option-card" data-group="db" data-val="Online" onclick="selectSingle(this, 'db'); updateSummary();">
+                    <div class="check-badge">✓</div>
+                    <h3 id="t-db-on">داتابەیسی ئۆنلاین (Online / Cloud)</h3>
+                    <p id="t-db-on-desc">چەند لق و چاودێری دوور + باکئەپی هەوری</p>
+                    <span class="tag-price" id="t-db-on-tag">تێچووی بەرزتر + سێرڤەر</span>
+                </div>
+            </div>
+            <div class="compare-box" id="t-db-compare">
+                <strong>جیاوازی ئۆفلاین و ئۆنلاین:</strong> <strong>ئۆفلاین</strong> بۆ یەک شوێنە بێ ئینتەرنێت و نرخی کەمترە؛ <strong>ئۆنلاین</strong> بۆ چەند لق، چاودێری لە مۆبایل و باکئەپی بەردەوامە و نرخی بەرزترە.
+            </div>
+
+            <div class="sub-title" id="t-sub-entry">📦 داخڵکردنی کاڵا و بابەتەکان</div>
+            <div class="two-col-grid">
+                <div class="option-card selected" data-group="entry" data-val="System Only" onclick="selectSingle(this, 'entry'); updateSummary();">
+                    <div class="check-badge">✓</div>
+                    <h3 id="t-entry-sys">تەنها سیستەم و داتابەیس</h3>
+                    <p id="t-entry-sys-desc">خۆت کاڵاکان داخڵ دەکەیت</p>
+                    <span class="tag-price" id="t-entry-sys-tag">نرخی بنەڕەتی</span>
+                </div>
+                <div class="option-card" data-group="entry" data-val="Full Data Entry" onclick="selectSingle(this, 'entry'); updateSummary();">
+                    <div class="check-badge">✓</div>
+                    <h3 id="t-entry-full">داخڵکردنی تەواوی کاڵاکان لەلایەن ئێمەوە</h3>
+                    <p id="t-entry-full-desc">دێینە شوێنەکەت و هەموو کاڵاکان تۆمار دەکەین</p>
+                    <span class="tag-price" id="t-entry-full-tag">+ نرخی داخڵکردن</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- DYNAMIC SECTION: Website -->
+        <div id="box-web" class="dynamic-box">
+            <div class="sub-title" id="t-sub-web">🌐 وردەکاری وێبسایت</div>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label id="t-lbl-web-type">جۆری وێبسایت</label>
+                    <select id="webType" onchange="updateSummary()">
+                        <option value="Company / Business">ناساندنی کۆمپانیا / کار</option>
+                        <option value="E-Commerce / Store">فرۆشگای ئۆنلاین (E-Commerce)</option>
+                        <option value="Portfolio / Personal">پۆرتفۆلیۆ / کەسی</option>
+                        <option value="Booking / System">سیستەمی حجز و داواکاری</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label id="t-lbl-web-domain">ئایا دۆمەین و هۆستینگت هەیە؟</label>
+                    <select id="webDomain" onchange="updateSummary()">
+                        <option value="No, I need domain & hosting">نەخێر، پێویستم بە دۆمەین و هۆستینگە</option>
+                        <option value="Yes, already have">بەڵێ، خۆم هەمە</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- DYNAMIC SECTION: Mobile App -->
+        <div id="box-app" class="dynamic-box">
+            <div class="sub-title" id="t-sub-app">📱 وردەکاری ئەپڵیکەیشن</div>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label id="t-lbl-app-os">بۆ کام سیستەم بێت؟</label>
+                    <select id="appOS" onchange="updateSummary()">
+                        <option value="Android & iOS">هەردووکیان (Android & iOS)</option>
+                        <option value="Android only">تەنها ئەندرۆید (Android)</option>
+                        <option value="iOS only">تەنها ئایفۆن (iOS)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label id="t-lbl-app-panel">پێویستی بە ئەدمین پانێڵ هەیە؟</label>
+                    <select id="appPanel" onchange="updateSummary()">
+                        <option value="Yes, Admin Panel needed">بەڵێ، بۆ بەڕێوەبردنی زانیارییەکان</option>
+                        <option value="No / Not sure">نەخێر / دڵنیا نیم</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. Client Info & Address -->
+        <div class="section-title">
+            <span class="step-num">2</span>
+            <span id="t-step2">زانیارییەکان، ناونیشان و وردەکاری</span>
+        </div>
+        <div class="form-grid">
+            <div class="form-group">
+                <label id="t-lbl-name">ناوی سیانی *</label>
+                <input type="text" id="clientName" required placeholder="...">
+            </div>
+            <div class="form-group">
+                <label id="t-lbl-phone">ژمارەی مۆبایل (وەتسئەپ) *</label>
+                <input type="tel" id="clientPhone" required placeholder="077X XXX XXXX">
+            </div>
+            <div class="form-group">
+                <label id="t-lbl-address">ناونیشان (شار / گەڕەک / شوێن) *</label>
+                <input type="text" id="clientAddress" required placeholder="بۆ نموونە: سلێمانی، شەقامی سالم...">
+            </div>
+            <div class="form-group">
+                <label id="t-lbl-biz">ناوی کار / دوکان / کۆمپانیا</label>
+                <input type="text" id="businessName" placeholder="...">
+            </div>
+            <div class="form-group">
+                <label id="t-lbl-biz-type">جۆری شوێن یان کارەکە *</label>
+                <select id="businessType" required>
+                    <option value="Market / Grocery" id="opt-market">مارکێت / سوپەرمارکێت</option>
+                    <option value="Shop / Retail" id="opt-shop">دوکان و فرۆشگا</option>
+                    <option value="Restaurant / Cafe" id="opt-rest">چێشتخانە / کافتریا</option>
+                    <option value="Company / Office" id="opt-comp">کۆمپانیا / ئۆفیس</option>
+                    <option value="Pharmacy / Clinic" id="opt-med">دەرمانخانە / کلینیک</option>
+                    <option value="Personal / Other" id="opt-other">پرۆژەی کەسی / هی تر</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label id="t-lbl-budget">بودجەی دیاریکراو</label>
+                <select id="budget">
+                    <option value="Not decided yet" id="opt-b0">هێشتا دیاریم نەکردووە</option>
+                    <option value="$500 or less" id="opt-b1">500$ یان کەمتر</option>
+                    <option value="$500 - $900" id="opt-b2">500$ - 900$</option>
+                    <option value="$900 - $1500" id="opt-b3">900$ - 1500$</option>
+                    <option value="Over $1500" id="opt-b4">زیاتر لە 1500$</option>
+                </select>
+            </div>
+            <div class="form-group full-width">
+                <label id="t-lbl-details">وردەکاری زیاتر دەربارەی ئەوەی دەتەوێت *</label>
+                <textarea id="details" required placeholder="بۆ نموونە: ژمارەی کاڵا، لقەکان، تایبەتمەندییەکان..."></textarea>
+            </div>
+        </div>
+
+        <div class="price-summary" id="priceSummary"></div>
+
+        <button type="submit" class="submit-btn">
+            <span>📲</span>
+            <span id="t-btn-submit">ناردنی داواکاری ڕاستەوخۆ بۆ وەتسئەپ</span>
+        </button>
+    </form>
+</main>
+
+<div class="modal-overlay" id="successModal">
+    <div class="modal-box">
+        <div class="modal-icon">✓</div>
+        <h2 id="t-modal-title">داواکارییەکەت بە سەرکەوتوویی ئامادە کرا!</h2>
+        <p id="t-modal-desc" style="color: var(--text-muted); margin-top: 8px;">تکایە چاوەڕێی وەڵام بە لە وەتسئەپ.</p>
+        <div class="modal-actions">
+            <a href="#" id="directWaLink" target="_blank" class="btn-wa-direct">
+                <span id="t-modal-wa">کردنەوەی وەتسئەپ</span>
+            </a>
+            <button type="button" class="btn-close" onclick="closeModal()" id="t-modal-close">داخستن</button>
+        </div>
+    </div>
+</div>
+
+<footer>
+    <div class="footer-slogan" id="t-slogan">سیستەم و داتاکان بە ئێمە بسپێرە — <span>Halwest Tech</span></div>
+    <p>© 2026 <strong>Halwest Tech</strong> | WhatsApp: <a href="https://wa.me/9647721847575" target="_blank" dir="ltr">0772 184 7575</a></p>
+</footer>
+
+<script>
+    const MY_WHATSAPP_NUMBER = "9647721847575";
+    let currentLang = 'ckb';
+    let selectedServices = ['Cashier / POS'];
+    let selections = { pc: 'Has PC', db: 'Offline', entry: 'System Only' };
+
+    document.querySelector('.service-card[data-service="Cashier / POS"]').classList.add('selected');
+
+    const translations = {
+        ckb: {
+            dir: 'rtl',
+            badge: 'سیستەمی داواکاری زیرەک — Halwest Tech',
+            heroTitle: 'پرۆژە و سیستەمەکەت بە پێی پێداویستی و ئامێرەکەت هەڵبژێرە',
+            heroDesc: 'تەنها ئەو خزمەتگوزارییە هەڵبژێرە کە دەتەوێت؛ پرسیار و وردەکارییەکان خۆکارانە بەپێی هەڵبژاردنەکەت دەکرێنەوە.',
+            step1: 'خزمەتگوزارییەکان هەڵبژێرە',
+            srvWeb: 'وێبسایت', srvWebDesc: 'ماڵپەڕی کۆمپانیا و فرۆشگای ئۆنلاین',
+            srvApp: 'ئەپڵیکەیشن', srvAppDesc: 'ئەندرۆید و ئایفۆن (iOS)',
+            srvDb: 'سیستەمی داتابەیس', srvDbDesc: 'بەڕێوەبردنی داتا، قەرز و مەخزەن',
+            srvPos: 'سیستەمی کاشێر', srvPosDesc: 'فرۆشتن و بارکۆد بۆ مارکێت و دوکان',
+            subPc: '💻 ئایا کۆمپیوتەر (PC / Laptop) هەیە؟',
+            pcYes: 'بەڵێ، کۆمپیوتەرم هەیە', pcYesDesc: 'تەنها نرخی سیستەم و دامەزراندن دەبێت', pcYesTag: 'نرخی ستاندارد',
+            pcNo: 'نەخێر، کۆمپیوتەرم نییە', pcNoDesc: 'پێویستی بە دابینکردن یان ڕێکخستنی ئامێری زیاتر هەیە', pcNoTag: 'نرخی جیاواز / بەرزتر',
+            subDb: '🗄️ جۆری داتابەیس (ئۆفلاین یان ئۆنلاین)',
+            dbOff: 'داتابەیسی ئۆفلاین (Offline)', dbOffDesc: 'بێ ئینتەرنێت کار دەکات، خێرا و هەرزانترە', dbOffTag: 'تێچووی کەمتر',
+            dbOn: 'داتابەیسی ئۆنلاین (Online / Cloud)', dbOnDesc: 'چەند لق و چاودێری دوور + باکئەپی هەوری', dbOnTag: 'تێچووی بەرزتر + سێرڤەر',
+            dbCompare: '<strong>جیاوازی ئۆفلاین و ئۆنلاین:</strong> <strong>ئۆفلاین</strong> بۆ یەک شوێنە بێ ئینتەرنێت و نرخی کەمترە؛ <strong>ئۆنلاین</strong> بۆ چەند لق، چاودێری لە مۆبایل و باکئەپی بەردەوامە و نرخی بەرزترە.',
+            subEntry: '📦 داخڵکردنی کاڵا و بابەتەکان',
+            entrySys: 'تەنها سیستەم و داتابەیس', entrySysDesc: 'خۆت کاڵاکان داخڵ دەکەیت', entrySysTag: 'نرخی بنەڕەتی',
+            entryFull: 'داخڵکردنی تەواوی کاڵاکان لەلایەن ئێمەوە', entryFullDesc: 'دێینە شوێنەکەت و هەموو کاڵاکان تۆمار دەکەین', entryFullTag: '+ نرخی داخڵکردن',
+            subWeb: '🌐 وردەکاری وێبسایت', lblWebType: 'جۆری وێبسایت', lblWebDomain: 'ئایا دۆمەین و هۆستینگت هەیە؟',
+            subApp: '📱 وردەکاری ئەپڵیکەیشن', lblAppOS: 'بۆ کام سیستەم بێت؟', lblAppPanel: 'پێویستی بە ئەدمین پانێڵ هەیە؟',
+            step2: 'زانیارییەکان، ناونیشان و وردەکاری',
+            lblName: 'ناوی سیانی *', lblPhone: 'ژمارەی مۆبایل (وەتسئەپ) *',
+            lblAddress: 'ناونیشان (شار / گەڕەک / شوێن) *',
+            lblBiz: 'ناوی کار / دوکان / کۆمپانیا', lblBizType: 'جۆری شوێن یان کارەکە *',
+            optMarket: 'مارکێت / سوپەرمارکێت', optShop: 'دوکان و فرۆشگا', optRest: 'چێشتخانە / کافتریا',
+            optComp: 'کۆمپانیا / ئۆفیس', optMed: 'دەرمانخانە / کلینیک', optOther: 'پرۆژەی کەسی / هی تر',
+            lblBudget: 'بودجەی دیاریکراو', optB0: 'هێشتا دیاریم نەکردووە', optB1: '500$ یان کەمتر', optB2: '500$ - 900$', optB3: '900$ - 1500$', optB4: 'زیاتر لە 1500$',
+            lblDetails: 'وردەکاری زیاتر دەربارەی ئەوەی دەتەوێت *',
+            btnSubmit: 'ناردنی داواکاری ڕاستەوخۆ بۆ وەتسئەپ',
+            modalTitle: 'داواکارییەکەت بە سەرکەوتوویی ئامادە کرا!',
+            modalDesc: 'تکایە چاوەڕێی وەڵام بە لە وەتسئەپ.',
+            modalWa: 'کردنەوەی وەتسئەپ', modalClose: 'داخستن',
+            slogan: 'سیستەم و داتاکان بە ئێمە بسپێرە — <span>Halwest Tech</span>',
+            alertService: 'تکایە بەلایەنی کەمەوە یەک خزمەتگوزاری هەڵبژێرە!',
+            summaryPrefix: 'پوختەی هەڵبژاردن و تێبینی:'
+        },
+        kmr: {
+            dir: 'ltr',
+            badge: 'Sîstema Daxwazê ya Zîrek — Halwest Tech',
+            heroTitle: 'Proje û Sîstema Xwe li Gorî Pêdivî û Amûra Xwe Hilbijêre',
+            heroDesc: 'Tenê xizmetguzariya ku tu dixwazî hilbijêre; pirs û hûrgulî dê bixweber vebin.',
+            step1: 'Xizmetguzariyan hilbijêre',
+            srvWeb: 'Malper', srvWebDesc: 'Malpera şirket û firoşgeha serhêl',
+            srvApp: 'Sepan', srvAppDesc: 'Android û iPhone (iOS)',
+            srvDb: 'Sîstema Database', srvDbDesc: 'Rêveberiya dane, deyn û depo',
+            srvPos: 'Sîstema Kaşêr', srvPosDesc: 'Firotin û barkod ji bo market û dikan',
+            subPc: '💻 Ma komputer (PC / Laptop) heye?',
+            pcYes: 'Belê, komputerê min heye', pcYesDesc: 'Tenê nirxê sîstemê ye', pcYesTag: 'Nirxê standard',
+            pcNo: 'Na, komputerê min tune ye', pcNoDesc: 'Pêdivî bi amûrên zêdetir heye', pcNoTag: 'Nirxê bilindtir',
+            subDb: '🗄️ Cureyê Database (Offline an Online)',
+            dbOff: 'Database Offline', dbOffDesc: 'Bê înternet dixebite, erzantir e', dbOffTag: 'Mesref kêmtir',
+            dbOn: 'Database Online (Cloud)', dbOnDesc: 'Çend şax û backupa ewrî', dbOnTag: 'Mesref bilindtir + server',
+            dbCompare: '<strong>Cûdahiya Offline û Online:</strong> <strong>Offline</strong> bê înternet e; <strong>Online</strong> ji bo çend şax û backup e.',
+            subEntry: '📦 Têketina kelûpelan',
+            entrySys: 'Tenê sîstem û database', entrySysDesc: 'Tu bixwe kelûpelan tomar dikî', entrySysTag: 'Nirxê bingehîn',
+            entryFull: 'Têketina hemû kelûpelan ji aliyê me ve', entryFullDesc: 'Em hemû kelûpelan tomar dikin', entryFullTag: '+ Nirxê têketinê',
+            subWeb: '🌐 Hûrguliyên Malperê', lblWebType: 'Cureyê malperê', lblWebDomain: 'Domain û hosting heye?',
+            subApp: '📱 Hûrguliyên Sepanê', lblAppOS: 'Ji bo kîjan sîstemê?', lblAppPanel: 'Admin panel lazim e?',
+            step2: 'Agahî, navnîşan û hûrgulî',
+            lblName: 'Nav û Paşnav *', lblPhone: 'Hejmara Mobîl (WhatsApp) *',
+            lblAddress: 'Navnîşan (Bajar / Tax / Cih) *',
+            lblBiz: 'Navê Kar / Dikan / Şirket', lblBizType: 'Cureyê Kar *',
+            optMarket: 'Market / Supermarket', optShop: 'Dikan', optRest: 'Xwaringeh',
+            optComp: 'Şirket', optMed: 'Dermanxane', optOther: 'Yên Din',
+            lblBudget: 'Budçe', optB0: 'Hêj nehatiye diyarkirin', optB1: '500$ an kêmtir', optB2: '500$ - 900$', optB3: '900$ - 1500$', optB4: 'Zêdetir ji 1500$',
+            lblDetails: 'Hûrguliyên zêdetir *',
+            btnSubmit: 'Daxwazê Rasterast ji WhatsAppê re Bişîne',
+            modalTitle: 'Daxwaza te amade bû!', modalDesc: 'Li ser WhatsAppê li benda bersivê be.',
+            modalWa: 'WhatsAppê Veke', modalClose: 'Bigire',
+            slogan: 'Sîstem û daneyan bispêre me — <span>Halwest Tech</span>',
+            alertService: 'Herî kêm yek xizmetguzarî hilbijêre!',
+            summaryPrefix: 'Kurteya hilbijartinê:'
+        },
+        ar: {
+            dir: 'rtl',
+            badge: 'نظام الطلب الذكي — Halwest Tech',
+            heroTitle: 'اختر مشروعك ونظامك حسب احتياجك وأجهزتك',
+            heroDesc: 'اختر الخدمة التي تريدها فقط؛ ستظهر الأسئلة والتفاصيل تلقائياً حسب اختيارك.',
+            step1: 'اختر الخدمات',
+            srvWeb: 'موقع إلكتروني', srvWebDesc: 'مواقع شركات ومتاجر إلكترونية',
+            srvApp: 'تطبيق موبايل', srvAppDesc: 'أندرويد وآيفون (iOS)',
+            srvDb: 'قاعدة بيانات', srvDbDesc: 'إدارة البيانات والديون والمخازن',
+            srvPos: 'نظام كاشير', srvPosDesc: 'مبيعات وباركود للأسواق والمحلات',
+            subPc: '💻 هل يتوفر كمبيوتر (PC / Laptop)؟',
+            pcYes: 'نعم، لدي كمبيوتر', pcYesDesc: 'سعر النظام والتركيب فقط', pcYesTag: 'سعر قياسي',
+            pcNo: 'لا، لا يوجد كمبيوتر', pcNoDesc: 'يحتاج توفير أو تجهيز أجهزة إضافية', pcNoTag: 'سعر مختلف / أعلى',
+            subDb: '🗄️ نوع قاعدة البيانات (أوفلاين أو أونلاين)',
+            dbOff: 'قاعدة بيانات أوفلاين', dbOffDesc: 'بدون إنترنت، سريعة وأقل تكلفة', dbOffTag: 'تكلفة أقل',
+            dbOn: 'قاعدة بيانات أونلاين (سحابية)', dbOnDesc: 'عدة فروع ونسخ احتياطي سحابي', dbOnTag: 'تكلفة أعلى + سيرفر',
+            dbCompare: '<strong>الفرق:</strong> <strong>الأوفلاين</strong> محلي بدون إنترنت وأرخص؛ <strong>الأونلاين</strong> لعدة فروع ومتابعة عن بعد.',
+            subEntry: '📦 إدخال المواد والمنتجات',
+            entrySys: 'النظام وقاعدة البيانات فقط', entrySysDesc: 'أنت تدخل المواد بنفسك', entrySysTag: 'السعر الأساسي',
+            entryFull: 'إدخال كامل المواد من طرفنا', entryFullDesc: 'ندخل جميع المواد في موقعك', entryFullTag: '+ أجور الإدخال',
+            subWeb: '🌐 تفاصيل الموقع الإلكتروني', lblWebType: 'نوع الموقع', lblWebDomain: 'هل لديك دومين واستضافة؟',
+            subApp: '📱 تفاصيل التطبيق', lblAppOS: 'لأي نظام؟', lblAppPanel: 'هل تحتاج لوحة تحكم؟',
+            step2: 'المعلومات، العنوان والتفاصيل',
+            lblName: 'الاسم الكامل *', lblPhone: 'رقم الهاتف (واتساب) *',
+            lblAddress: 'العنوان (المدينة / الحي / الموقع) *',
+            lblBiz: 'اسم العمل / المحل', lblBizType: 'نوع النشاط *',
+            optMarket: 'ماركت / سوبرماركت', optShop: 'محل / متجر', optRest: 'مطعم / كافيه',
+            optComp: 'شركة', optMed: 'صيدلية / عيادة', optOther: 'أخرى',
+            lblBudget: 'الميزانية', optB0: 'لم أحدد بعد', optB1: '500$ أو أقل', optB2: '500$ - 900$', optB3: '900$ - 1500$', optB4: 'أكثر من 1500$',
+            lblDetails: 'تفاصيل إضافية *',
+            btnSubmit: 'إرسال الطلب مباشرة إلى واتساب',
+            modalTitle: 'تم تجهيز طلبك بنجاح!', modalDesc: 'يرجى انتظار الرد على واتساب.',
+            modalWa: 'فتح واتساب', modalClose: 'إغلاق',
+            slogan: 'دع نظامك وبياناتك لنا — <span>Halwest Tech</span>',
+            alertService: 'يرجى اختيار خدمة واحدة على الأقل!',
+            summaryPrefix: 'ملخص الاختيارات:'
+        },
+        en: {
+            dir: 'ltr',
+            badge: 'Smart Order System — Halwest Tech',
+            heroTitle: 'Choose Your Project Based on Your Setup & Needs',
+            heroDesc: 'Select only the service you need; relevant questions appear automatically.',
+            step1: 'Select Services',
+            srvWeb: 'Website', srvWebDesc: 'Company sites & e-commerce',
+            srvApp: 'Mobile App', srvAppDesc: 'Android & iOS',
+            srvDb: 'Database System', srvDbDesc: 'Data, debts & inventory',
+            srvPos: 'Cashier / POS', srvPosDesc: 'Sales & barcode for shops',
+            subPc: '💻 Do you have a computer (PC / Laptop)?',
+            pcYes: 'Yes, I have a PC', pcYesDesc: 'System & setup only', pcYesTag: 'Standard price',
+            pcNo: 'No PC available', pcNoDesc: 'Needs hardware planning', pcNoTag: 'Higher / custom price',
+            subDb: '🗄️ Database Type (Offline vs Online)',
+            dbOff: 'Offline Database', dbOffDesc: 'Works without internet, local & cheaper', dbOffTag: 'Lower cost',
+            dbOn: 'Online / Cloud Database', dbOnDesc: 'Multi-branch & cloud backup', dbOnTag: 'Higher cost + hosting',
+            dbCompare: '<strong>Offline vs Online:</strong> <strong>Offline</strong> is local with lower cost; <strong>Online</strong> supports multi-branch & cloud backups.',
+            subEntry: '📦 Item Data Entry',
+            entrySys: 'System & Database only', entrySysDesc: 'You enter items yourself', entrySysTag: 'Base price',
+            entryFull: 'Full Data Entry by Halwest Tech', entryFullDesc: 'We enter all items on-site', entryFullTag: '+ Data entry fee',
+            subWeb: '🌐 Website Details', lblWebType: 'Website type', lblWebDomain: 'Do you have domain & hosting?',
+            subApp: '📱 App Details', lblAppOS: 'Which platform?', lblAppPanel: 'Need an Admin Panel?',
+            step2: 'Info, Address & Details',
+            lblName: 'Full Name *', lblPhone: 'Phone (WhatsApp) *',
+            lblAddress: 'Address (City / District / Location) *',
+            lblBiz: 'Business Name', lblBizType: 'Business Type *',
+            optMarket: 'Market / Supermarket', optShop: 'Shop / Retail', optRest: 'Restaurant / Cafe',
+            optComp: 'Company', optMed: 'Pharmacy / Clinic', optOther: 'Other',
+            lblBudget: 'Budget', optB0: 'Not decided yet', optB1: '$500 or less', optB2: '$500 - $900', optB3: '$900 - $1500', optB4: 'Over $1500',
+            lblDetails: 'More details *',
+            btnSubmit: 'Send Order Directly to WhatsApp',
+            modalTitle: 'Your request is ready!', modalDesc: 'Please wait for a reply on WhatsApp.',
+            modalWa: 'Open WhatsApp', modalClose: 'Close',
+            slogan: 'Entrust your system & data to us — <span>Halwest Tech</span>',
+            alertService: 'Please select at least one service!',
+            summaryPrefix: 'Selection Summary:'
+        }
+    };
+
+    function updateDynamicSections() {
+        const hasPosOrDb = selectedServices.includes('Cashier / POS') || selectedServices.includes('Database');
+        const hasWeb = selectedServices.includes('Website');
+        const hasApp = selectedServices.includes('Mobile App');
+
+        document.getElementById('box-pos-db').classList.toggle('active', hasPosOrDb);
+        document.getElementById('box-web').classList.toggle('active', hasWeb);
+        document.getElementById('box-app').classList.toggle('active', hasApp);
+        updateSummary();
+    }
+
+    function setLanguage(lang) {
+        currentLang = lang;
+        const t = translations[lang];
+        document.documentElement.lang = lang;
+        document.documentElement.dir = t.dir;
+        document.body.dir = t.dir;
+
+        document.querySelectorAll('.lang-btn').forEach(btn => {
+            btn.classList.toggle('active', btn.getAttribute('onclick').includes(`'${lang}'`));
+        });
+
+        const map = {
+            't-badge': t.badge, 't-hero-title': t.heroTitle, 't-hero-desc': t.heroDesc,
+            't-step1': t.step1, 't-srv-web': t.srvWeb, 't-srv-web-desc': t.srvWebDesc,
+            't-srv-app': t.srvApp, 't-srv-app-desc': t.srvAppDesc, 't-srv-db': t.srvDb,
+            't-srv-db-desc': t.srvDbDesc, 't-srv-pos': t.srvPos, 't-srv-pos-desc': t.srvPosDesc,
+            't-sub-pc': t.subPc, 't-pc-yes': t.pcYes, 't-pc-yes-desc': t.pcYesDesc, 't-pc-yes-tag': t.pcYesTag,
+            't-pc-no': t.pcNo, 't-pc-no-desc': t.pcNoDesc, 't-pc-no-tag': t.pcNoTag,
+            't-sub-db': t.subDb, 't-db-off': t.dbOff, 't-db-off-desc': t.dbOffDesc, 't-db-off-tag': t.dbOffTag,
+            't-db-on': t.dbOn, 't-db-on-desc': t.dbOnDesc, 't-db-on-tag': t.dbOnTag,
+            't-sub-entry': t.subEntry, 't-entry-sys': t.entrySys, 't-entry-sys-desc': t.entrySysDesc, 't-entry-sys-tag': t.entrySysTag,
+            't-entry-full': t.entryFull, 't-entry-full-desc': t.entryFullDesc, 't-entry-full-tag': t.entryFullTag,
+            't-sub-web': t.subWeb, 't-lbl-web-type': t.lblWebType, 't-lbl-web-domain': t.lblWebDomain,
+            't-sub-app': t.subApp, 't-lbl-app-os': t.lblAppOS, 't-lbl-app-panel': t.lblAppPanel,
+            't-step2': t.step2, 't-lbl-name': t.lblName, 't-lbl-phone': t.lblPhone, 't-lbl-address': t.lblAddress,
+            't-lbl-biz': t.lblBiz, 't-lbl-biz-type': t.lblBizType, 'opt-market': t.optMarket, 'opt-shop': t.optShop, 'opt-rest': t.optRest,
+            'opt-comp': t.optComp, 'opt-med': t.optMed, 'opt-other': t.optOther,
+            't-lbl-budget': t.lblBudget, 'opt-b0': t.optB0, 'opt-b1': t.optB1, 'opt-b2': t.optB2, 'opt-b3': t.optB3, 'opt-b4': t.optB4,
+            't-lbl-details': t.lblDetails, 't-btn-submit': t.btnSubmit,
+            't-modal-title': t.modalTitle, 't-modal-desc': t.modalDesc, 't-modal-wa': t.modalWa, 't-modal-close': t.modalClose
+        };
+        for (const [id, val] of Object.entries(map)) {
+            const el = document.getElementById(id);
+            if (el) el.textContent = val;
+        }
+        document.getElementById('t-db-compare').innerHTML = t.dbCompare;
+        document.getElementById('t-slogan').innerHTML = t.slogan;
+        updateSummary();
+    }
+
+    function toggleService(card) {
+        const s = card.dataset.service;
+        card.classList.toggle('selected');
+        selectedServices = selectedServices.includes(s)
+            ? selectedServices.filter(x => x !== s)
+            : [...selectedServices, s];
+        updateDynamicSections();
+    }
+
+    function selectSingle(card, group) {
+        document.querySelectorAll(`.option-card[data-group="${group}"]`).forEach(c => c.classList.remove('selected'));
+        card.classList.add('selected');
+        selections[group] = card.dataset.val;
+    }
+
+    function updateSummary() {
+        const t = translations[currentLang];
+        const parts = [`${selectedServices.join(', ') || '-'}`];
+        const hasPosOrDb = selectedServices.includes('Cashier / POS') || selectedServices.includes('Database');
+        const notes = [];
+
+        if (hasPosOrDb) {
+            parts.push(`PC: ${selections.pc}`, `DB: ${selections.db}`, `Entry: ${selections.entry}`);
+            if (selections.pc === 'No PC') notes.push(currentLang === 'ckb' ? 'بەهۆی نەبوونی کۆمپیوتەر تێچوو جیاوازە' : 'Different cost without PC');
+            if (selections.db === 'Online') notes.push(currentLang === 'ckb' ? 'داتابەیسی ئۆنلاین تێچووی سێرڤەری هەیە' : 'Online DB includes hosting cost');
+            if (selections.entry === 'Full Data Entry') notes.push(currentLang === 'ckb' ? 'داخڵکردنی کاڵا نرخی زیادەی هەیە' : 'Full item entry adds fee');
+        }
+        if (selectedServices.includes('Website')) {
+            parts.push(`Web: ${document.getElementById('webType').value}`);
+        }
+        if (selectedServices.includes('Mobile App')) {
+            parts.push(`App: ${document.getElementById('appOS').value}`);
+        }
+
+        document.getElementById('priceSummary').innerHTML =
+            `<strong>${t.summaryPrefix}</strong> ${parts.join(' | ')}` +
+            (notes.length ? `<br><span style="color:#d1fae5;">• ${notes.join(' • ')}</span>` : '');
+    }
+
+    document.getElementById('orderForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        if (!selectedServices.length) {
+            alert(translations[currentLang].alertService);
+            return;
+        }
+
+        let extraInfo = '';
+        if (selectedServices.includes('Cashier / POS') || selectedServices.includes('Database')) {
+            extraInfo += `\n💻 *کۆمپیوتەر:* ${selections.pc}\n🗄️ *داتابەیس:* ${selections.db}\n📦 *داخڵکردنی کاڵا:* ${selections.entry}`;
+        }
+        if (selectedServices.includes('Website')) {
+            extraInfo += `\n🌐 *وێبسایت:* ${document.getElementById('webType').value} | ${document.getElementById('webDomain').value}`;
+        }
+        if (selectedServices.includes('Mobile App')) {
+            extraInfo += `\n📱 *ئەپڵیکەیشن:* ${document.getElementById('appOS').value} | ${document.getElementById('appPanel').value}`;
+        }
+
+        const msg =
+`🚀 *داواکاری نوێ - Halwest Tech*
+-------------------------
+👤 *ناو:* ${document.getElementById('clientName').value.trim()}
+📞 *مۆبایل:* ${document.getElementById('clientPhone').value.trim()}
+📍 *ناونیشان:* ${document.getElementById('clientAddress').value.trim()}
+🏢 *ناوی کار:* ${document.getElementById('businessName').value.trim() || '-'}
+🏷️ *جۆری کار:* ${document.getElementById('businessType').value}
+🛠️ *خزمەتگوزاری:* ${selectedServices.join(', ')}${extraInfo}
+💰 *بودجە:* ${document.getElementById('budget').value}
+-------------------------
+📝 *وردەکاری:*
+${document.getElementById('details').value.trim()}`;
+
+        const url = `https://wa.me/${MY_WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
+        document.getElementById('directWaLink').href = url;
+        document.getElementById('successModal').classList.add('show');
+        window.open(url, '_blank');
+    });
+
+    function closeModal() {
+        document.getElementById('successModal').classList.remove('show');
+    }
+
+    updateDynamicSections();
+</script>
+</body>
+</html>
